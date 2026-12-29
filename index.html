@@ -2,67 +2,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yangi yil archasi</title>
-<meta name="description" content="Yangi yil archasi: qor, chiroqlar, sanoq, musiqa va ismli tabrik">
 <style>
-body{margin:0;min-height:100vh;overflow-x:hidden;text-align:center;color:#fff;font-family:sans-serif;background:linear-gradient(#071330,#1d4272)}
-h1{margin:24px 10px 10px;color:#ffe08a}
-svg{width:85%;max-width:360px}
-input,button{font-size:16px;padding:12px;margin:5px;border:0;border-radius:10px}
+body{margin:0;background:#152235;color:#fff;font-family:sans-serif;text-align:center}
+#sahna{position:relative;margin:auto;width:min(100vw,56vh);aspect-ratio:736/1308}
+#sahna img,canvas{position:absolute;inset:0;width:100%;height:100%}
+canvas{pointer-events:none;mix-blend-mode:screen}
+#vaqt{position:fixed;top:8px;left:0;right:0;font-size:18px;pointer-events:none;text-shadow:0 0 8px #000}
+input,button{font-size:16px;padding:12px;border:0;border-radius:20px;margin:4px;width:80%;max-width:360px;box-sizing:border-box}
 button{background:#ffd43b;color:#222}
-.chiroq{animation:yon 1.2s infinite alternate}
-@keyframes yon{to{opacity:.25}}
-.qor{position:fixed;top:-20px;animation:tush linear infinite;pointer-events:none}
-@keyframes tush{to{transform:translateY(110vh)}}
+#royxat p{font-size:18px;margin:14px;overflow-wrap:anywhere}
+#start{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center}
+[hidden]{display:none!important}
+#yt{position:fixed;top:40px;right:6px}
 </style>
-<h1>Yangi yil archasi</h1>
-<h3 id="vaqt"></h3>
-<svg viewBox="0 0 300 360">
-  <rect x="132" y="290" width="36" height="45" fill="#7a4a25"/>
-  <polygon points="150,150 30,300 270,300" fill="#0f6b3a"/>
-  <polygon points="150,95 55,230 245,230" fill="#15854a"/>
-  <polygon points="150,45 80,160 220,160" fill="#1fa35c"/>
-  <polygon points="150,10 159,35 186,36 165,52 173,78 150,63 127,78 135,52 114,36 141,35" fill="#ffd43b"/>
-  <g id="shar"></g>
-  <ellipse cx="150" cy="338" rx="130" ry="14" fill="#eaf4ff"/>
-</svg>
-<h2 id="tabrik">2027-yil muborak! 🎉</h2>
-<button onclick="kuy()">🎵 Musiqa</button><br>
-<input id="ism" placeholder="Do‘stingiz ismi">
-<button onclick="ulash()">Tabrik havolasi</button>
-<p id="havola" style="word-break:break-all;padding:0 15px"></p>
+<div id="sahna"><img src="archa.jpg" alt="Archa"><canvas id="c" width="736" height="1308"></canvas></div>
+<div id="vaqt"></div>
+<div id="yt"></div>
+<h2>Tilaklar</h2>
+<input id="ism" maxlength="30" placeholder="Ismingiz">
+<input id="matn" maxlength="200" placeholder="Tilagingiz">
+<button onclick="yubor()">Yozish 🎄</button>
+<div id="royxat"></div>
+<div id="start"><button onclick="boshla()">🎁 Bayramni boshlash</button></div>
 <script>
-const joy=[[150,105],[125,140],[175,140],[150,170],[105,205],[145,210],[195,200],[75,275],[120,255],[165,270],[210,250],[235,285]];
-const rang=["#ff4d4d","#ffd43b","#4dc3ff","#ff7ad9"];
-joy.forEach(([x,y],i)=>{
-  shar.innerHTML+=`<circle class="chiroq" cx="${x}" cy="${y}" r="8" fill="${rang[i%4]}" style="animation-delay:${i*0.2}s"/>`;
-});
-for(let i=0;i<50;i++){
-  const q=document.createElement("span");
-  q.className="qor";
-  q.textContent="❄";
-  q.style.cssText=`left:${Math.random()*95}vw;font-size:${8+Math.random()*14}px;animation-duration:${5+Math.random()*7}s;animation-delay:-${Math.random()*10}s`;
-  document.body.appendChild(q);
+const VIDEO="E8gmARGvPlI";
+const nishon=location.search.includes("test")?Date.now()+65000:+new Date(2027,0,1);
+const x=c.getContext("2d");
+let audio,oxirgi,uchqun=[],tilaklar=[];
+function boshla(){
+  start.hidden=true;
+  audio=new AudioContext();
+  yt.innerHTML=`<iframe width="200" height="200" frameborder="0" allow="autoplay" src="https://www.youtube.com/embed/${VIDEO}?autoplay=1&loop=1&playlist=${VIDEO}&playsinline=1"></iframe>`;
 }
-function sanoq(){
-  const s=Math.max(0,Math.floor((new Date(2027,0,1)-new Date())/1000));
-  vaqt.textContent=s?`⏳ ${Math.floor(s/86400)} kun ${Math.floor(s/3600)%24} soat ${Math.floor(s/60)%60} daqiqa ${s%60} soniya`:"🎆 Yangi yil keldi!";
+function chiq(){
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain();
+  o.frequency.value=900;g.gain.value=.3;
+  o.connect(g).connect(audio.destination);
+  o.start();o.stop(audio.currentTime+.1);
 }
-sanoq(); setInterval(sanoq,1000);
-const kimga=new URLSearchParams(location.search).get("ism");
-if(kimga) tabrik.textContent=`${kimga}, 2027-yil muborak! 🎉`;
-function ulash(){
-  if(!ism.value.trim()) return;
-  havola.textContent=location.origin+location.pathname+"?ism="+encodeURIComponent(ism.value.trim());
+setInterval(()=>{
+  const s=Math.max(0,Math.ceil((nishon-Date.now())/1000));
+  if(s&&s<=60&&s!==oxirgi)chiq();
+  oxirgi=s;
+  vaqt.textContent=!s?"🎆 2027-yil muborak!":s<=60?"⏰ "+s:`${Math.floor(s/86400)} kun ${Math.floor(s/3600)%24} soat ${Math.floor(s/60)%60} daqiqa ${s%60} soniya`;
+},200);
+const qor=Array.from({length:120},()=>({x:Math.random()*736,y:Math.random()*1308,r:1+Math.random()*3}));
+function portlat(){
+  const px=80+Math.random()*576,py=100+Math.random()*500,rang=`hsl(${Math.random()*360},100%,65%)`;
+  for(let i=0;i<90;i++){
+    const a=Math.random()*6.28,v=Math.sqrt(Math.random())*7;
+    uchqun.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,umr:60+Math.random()*30,rang});
+  }
 }
-let audio;
-function kuy(){
-  audio=audio||new AudioContext();
-  audio.resume();
-  [659,659,659,659,659,659,659,784,523,587,659].forEach((f,i)=>{
-    const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*0.35;
-    o.frequency.value=f; g.gain.value=0.2;
-    o.connect(g).connect(audio.destination);
-    o.start(t); o.stop(t+0.28);
+function chiz(){
+  x.clearRect(0,0,736,1308);
+  x.fillStyle="#fff";
+  qor.forEach(q=>{q.y=(q.y+q.r*.6)%1308;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();});
+  if(Date.now()>=nishon&&Math.random()<.05)portlat();
+  uchqun=uchqun.filter(u=>u.umr-->0);
+  uchqun.forEach(u=>{
+    x.strokeStyle=u.rang;x.lineWidth=3;x.globalAlpha=Math.min(1,u.umr/40);
+    x.beginPath();x.moveTo(u.x,u.y);
+    u.x+=u.vx;u.y+=u.vy;u.vx*=.97;u.vy=u.vy*.97+.07;
+    x.lineTo(u.x-u.vx*2,u.y-u.vy*2);x.stroke();
+  });
+  x.globalAlpha=1;
+  requestAnimationFrame(chiz);
+}
+chiz();
+function korsat(){
+  royxat.innerHTML="";
+  tilaklar.forEach((t,i)=>{
+    const p=document.createElement("p");
+    p.style.color=`hsl(${i*67%360},90%,70%)`;
+    p.textContent=t.ism+": "+t.matn;
+    royxat.prepend(p);
   });
 }
+function yubor(){
+  if(!ism.value.trim()||!matn.value.trim())return;
+  tilaklar.push({ism:ism.value.trim(),matn:matn.value.trim()});
+  try{localStorage.setItem("tilaklar",JSON.stringify(tilaklar))}catch(e){}
+  matn.value="";korsat();
+}
+try{tilaklar=JSON.parse(localStorage.getItem("tilaklar"))||[]}catch(e){}
+korsat();
 </script>
