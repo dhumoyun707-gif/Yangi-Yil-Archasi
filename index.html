@@ -1,16 +1,38 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yangi yil archasi</title>
-<body style="background:#10264a;color:white;text-align:center;font-family:sans-serif">
+<style>
+body{margin:0;min-height:100vh;overflow:hidden;text-align:center;color:#fff;font-family:sans-serif;background:linear-gradient(#071330,#1d4272)}
+h1{margin:30px 10px 10px;color:#ffe08a}
+svg{width:90%;max-width:380px}
+.chiroq{animation:yon 1.2s infinite alternate}
+@keyframes yon{to{opacity:.25}}
+.qor{position:fixed;top:-20px;animation:tush linear infinite;pointer-events:none}
+@keyframes tush{to{transform:translateY(110vh)}}
+</style>
 <h1>Yangi yil archasi</h1>
-<pre style="color:#4ade80;font-size:24px">
-    ⭐
-    *
-   *o*
-  *****
- **o*o**
-*********
-   |||
-</pre>
-<p>2027-yil muborak! 🎉</p>
+<svg viewBox="0 0 300 360">
+  <rect x="132" y="290" width="36" height="45" fill="#7a4a25"/>
+  <polygon points="150,150 30,300 270,300" fill="#0f6b3a"/>
+  <polygon points="150,95 55,230 245,230" fill="#15854a"/>
+  <polygon points="150,45 80,160 220,160" fill="#1fa35c"/>
+  <polygon points="150,10 159,35 186,36 165,52 173,78 150,63 127,78 135,52 114,36 141,35" fill="#ffd43b"/>
+  <g id="shar"></g>
+  <ellipse cx="150" cy="338" rx="130" ry="14" fill="#eaf4ff"/>
+</svg>
+<h2>2027-yil muborak! 🎉</h2>
+<script>
+const joy=[[150,105],[125,140],[175,140],[150,170],[105,205],[145,210],[195,200],[75,275],[120,255],[165,270],[210,250],[235,285]];
+const rang=["#ff4d4d","#ffd43b","#4dc3ff","#ff7ad9"];
+joy.forEach(([x,y],i)=>{
+  shar.innerHTML+=`<circle class="chiroq" cx="${x}" cy="${y}" r="8" fill="${rang[i%4]}" style="animation-delay:${i*0.2}s"/>`;
+});
+for(let i=0;i<50;i++){
+  const q=document.createElement("span");
+  q.className="qor";
+  q.textContent="❄";
+  q.style.cssText=`left:${Math.random()*100}vw;font-size:${8+Math.random()*14}px;animation-duration:${5+Math.random()*7}s;animation-delay:-${Math.random()*10}s`;
+  document.body.appendChild(q);
+}
+</script>
