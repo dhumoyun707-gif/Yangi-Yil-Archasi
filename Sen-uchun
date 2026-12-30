@@ -1,0 +1,116 @@
+# Romantik sayt: ishga tushiring va brauzerda http://127.0.0.1:8000 ni oching
+import webbrowser
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+SAHIFA = r'''<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faqat sen uchun</title>
+<style>
+body{margin:0;background:radial-gradient(circle at 50% 30%,#5a1747,#17061f 75%) fixed;color:#ffeaf1;font:16px/1.6 Georgia,serif;text-align:center}
+section{padding:36px 16px;max-width:520px;margin:auto}
+h1,h2{font-weight:normal;font-style:italic}
+.f{background:#ffffff12;border-radius:24px;padding:20px}
+input,textarea{box-sizing:border-box;width:100%;padding:14px;margin:5px 0;border-radius:14px;border:1px solid #fff3;background:#23092b;color:#fff;font:inherit}
+button{background:#ff5c8a;color:#fff;border:0;border-radius:30px;padding:14px 24px;margin:8px;font:inherit}
+.k{background:#ffd9e4;color:#4a1230;border-radius:18px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
+.k img{width:100%;border-radius:12px}
+#yurak{font-size:110px;color:#ff5c8a;animation:u 1.3s infinite}
+@keyframes u{20%{transform:scale(1.15)}}
+.y{position:fixed;bottom:-40px;color:#ff8fab;opacity:.6;pointer-events:none;animation:c linear infinite}
+@keyframes c{to{transform:translateY(-110vh)}}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px}
+canvas{width:100%;background:#12041a;border-radius:16px}
+</style>
+</head>
+<body>
+<section><div id="yurak">♥</div><h1>Faqat sen uchun</h1><p id="soz"></p></section>
+
+<section><h2>Sevgi maktubi</h2>
+<div class="f"><input id="ism" placeholder="Ismingiz"><textarea id="matn" rows="3" placeholder="Yurakdagi so‘zlaringiz"></textarea><input id="rasm" type="file" accept="image/*"><button onclick="qosh()">Saqlash</button></div>
+<div id="royxat"></div></section>
+
+<section><h2>Osmondagi yuraklar</h2>
+<canvas id="osmon" width="480" height="320"></canvas>
+<button onclick="otish()">Mushak otish</button></section>
+
+<section><h2>Bizning qo‘shiq</h2><div id="yt"></div></section>
+
+<script>
+const $=id=>document.getElementById(id),R=Math.random;
+for(let i=0;i<20;i++){
+  const s=document.createElement("span");s.className="y";s.textContent="♥";
+  s.style.cssText=`left:${R()*95}vw;font-size:${12+R()*22}px;animation-duration:${7+R()*7}s;animation-delay:-${R()*10}s`;
+  document.body.append(s);
+}
+const soz="Sen bor kunlar boshqacha: oddiy lahzalar ham esda qoladi.";
+let n=0;(function yoz(){$("soz").textContent=soz.slice(0,n++);if(n<=soz.length)setTimeout(yoz,70)})();
+
+let baza=[];
+try{baza=JSON.parse(localStorage.getItem("muhabbat"))||[]}catch(e){}
+function korsat(){
+  $("royxat").replaceChildren(...baza.map(y=>{
+    const d=document.createElement("div"),b=document.createElement("b"),p=document.createElement("div");
+    d.className="k";b.textContent=y.ism;p.textContent=y.matn;
+    if(y.rasm){const i=new Image();i.src=y.rasm;d.append(i)}
+    d.append(b,p);return d;
+  }));
+}
+function saqla(ism,matn,rasm){
+  baza.unshift({ism,matn,rasm});
+  try{localStorage.setItem("muhabbat",JSON.stringify(baza))}catch(e){alert("Xotira to‘ldi")}
+  $("ism").value=$("matn").value=$("rasm").value="";korsat();
+}
+function qosh(){
+  const ism=$("ism").value.trim(),matn=$("matn").value.trim(),f=$("rasm").files[0];
+  if(!ism||!matn)return alert("Ism va so‘zlarni yozing");
+  if(!f)return saqla(ism,matn,"");
+  const i=new Image();
+  i.onload=()=>{
+    const k=Math.min(1,500/Math.max(i.width,i.height)),c=document.createElement("canvas");
+    c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+    saqla(ism,matn,c.toDataURL("image/jpeg",.7));
+  };
+  i.onerror=()=>alert("Bu rasm ochilmadi, boshqasini tanlang");
+  i.src=URL.createObjectURL(f);
+}
+korsat();
+
+const x=$("osmon").getContext("2d");let u=[];
+function otish(){
+  const px=100+R()*280,py=80+R()*100,r=`hsl(${320+R()*50},100%,70%)`;
+  for(let a=0;a<6.28;a+=.08){
+    u.push({x:px,y:py,vx:Math.sin(a)**3*3,vy:-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*3/16,t:60,r});
+  }
+}
+(function chiz(){
+  x.fillStyle="rgba(18,4,26,.25)";x.fillRect(0,0,480,320);
+  u=u.filter(p=>p.t-->0);
+  u.forEach(p=>{p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.r;x.fillRect(p.x,p.y,3,3)});
+  requestAnimationFrame(chiz);
+})();
+// Birinchi bosishda qo'shiq 33-soniyadan boshlanadi
+addEventListener("click",()=>{
+  $("yt").innerHTML='<iframe allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/DF3XjEhJ40Y?start=33&autoplay=1&playsinline=1"></iframe>';
+},{once:true});
+</script>
+</body>
+</html>
+'''
+
+
+class Server(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(SAHIFA.encode("utf-8"))
+
+
+server = HTTPServer(("127.0.0.1", 8000), Server)
+print("Brauzerda oching: http://127.0.0.1:8000")
+webbrowser.open("http://127.0.0.1:8000")
+server.serve_forever()
+
