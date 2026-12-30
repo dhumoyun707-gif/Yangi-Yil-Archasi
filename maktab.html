@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11-maktab · 7-V · Yangi yil</title>
+<style>
+body{margin:0;background:radial-gradient(circle at 50% 30%,#15415c,#061626 75%) fixed;color:#f2f8ff;font:16px/1.5 sans-serif;text-align:center}
+nav{position:sticky;top:0;z-index:2;text-align:left;background:#071828;padding:14px 16px}
+nav b{display:block;color:#ffd575;font-size:18px;margin-bottom:10px}
+nav a{color:#dcecf8;margin-right:12px;text-decoration:none}
+section{padding:40px 16px;max-width:560px;margin:auto;scroll-margin-top:90px}
+h2{font-size:30px}
+h2::before{content:attr(data-s);display:block;color:#ffd575;font-size:13px;letter-spacing:4px}
+.f{background:#112d43;border:1px solid #fff2;border-radius:28px;padding:22px;margin-bottom:16px}
+input,textarea{box-sizing:border-box;width:100%;padding:16px;margin:5px 0;border-radius:16px;border:1px solid #fff2;background:#071828;color:#fff;font:inherit}
+button{background:linear-gradient(135deg,#ffe29a,#e8a93f);color:#14263a;border:0;border-radius:16px;padding:15px 24px;margin:8px;font:bold 16px sans-serif}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:#071828;border-radius:20px;overflow:hidden;padding:0 0 8px;margin:6px 0;overflow-wrap:anywhere}
+.k img{width:100%;aspect-ratio:1;object-fit:cover}
+#r_xat .k{background:#eac47e;color:#4a3418;padding:20px}
+.n{color:#ffd575;font-weight:bold}
+#daraxt{position:relative;max-width:360px;margin:auto}
+#daraxt svg{display:block;width:100%}
+#daraxt img{position:absolute;width:11%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #ffd575;transform:translate(-50%,-50%)}
+.ch{animation:y 1.4s infinite alternate}
+@keyframes y{to{opacity:.2}}
+.qor{position:fixed;top:-20px;pointer-events:none;animation:t linear infinite}
+@keyframes t{to{transform:translateY(105vh)}}
+#mushak{width:100%;background:#04101c;border-radius:16px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
+</style>
+</head>
+<body>
+<nav><b>✦ 11-MAKTAB · 7-V SINF</b><a href="#archa">Archa</a><a href="#xat">Tilaklar</a><a href="#xotira">Xotiralar</a><a href="#bobo">Qorbobo</a><a href="#bayram">Bayram</a></nav>
+
+<section id="archa"><h2 data-s="BIZNING ARCHAMIZ">🎄 Onlayn archa</h2><p class="n" id="n_archa"></p>
+<div class="f"><input id="a1" placeholder="Ismingiz"><input id="a2" type="file" accept="image/*"><button onclick="qosh('archa')">Archaga ilish</button></div>
+<div id="daraxt"><svg viewBox="0 0 300 400"><rect x="132" y="345" width="36" height="45" fill="#6b4224"/><path fill="#1f7a4d" d="M150 40 215 140H85ZM150 95 245 250H55ZM150 175 280 350H20Z"/><text x="150" y="52" font-size="44" text-anchor="middle" fill="#ffd575">★</text></svg></div>
+<div class="r" id="r_archa"></div></section>
+
+<section id="xat"><h2 data-s="EZGU NIYATLAR">✉️ Tilaklar devori</h2><p class="n" id="n_xat"></p>
+<div class="f"><input id="t1" placeholder="Ismingiz"><textarea id="t3" rows="3" placeholder="Tilagingiz"></textarea><button onclick="qosh('xat')">Yuborish</button></div><div id="r_xat"></div></section>
+
+<section id="xotira"><h2 data-s="SINF IZLARI">🏫 Xotiralar</h2>
+<div class="f"><input id="x1" placeholder="Ismingiz"><input id="x2" type="file" accept="image/*"><input id="x3" placeholder="Qisqa izoh"><button onclick="qosh('xotira')">Qo‘shish</button></div><div class="r" id="r_xotira"></div></section>
+
+<section id="bobo"><h2 data-s="SEHRLI MEHMON">🎅 Qorbobo</h2>
+<div class="f"><p id="chat">Ho-ho-ho! Salom, 7-V!</p><input id="savol" placeholder="Savolingiz"><button onclick="sora()">So‘rash</button></div></section>
+
+<section id="bayram"><h2 data-s="BAYRAM KECHASI">🎆 Mushak va musiqa</h2>
+<canvas id="mushak" width="560" height="280"></canvas>
+<button onclick="otish()">Mushak otish</button><button onclick="musiqa()">🎵 Qo‘shiq</button><div id="yt"></div></section>
+
+<script>
+const $=id=>document.getElementById(id), R=Math.random;
+for(let i=0;i<30;i++){
+  const q=document.createElement("span");q.className="qor";q.textContent=i%3?"❄":"✦";
+  q.style.cssText=`left:${R()*96}vw;animation-duration:${6+R()*8}s;animation-delay:-${R()*9}s`;
+  document.body.append(q);
+}
+[[128,95],[175,115],[105,165],[200,175],[80,245],[160,225],[230,250],[60,320],[140,310],[215,325],[250,315]].forEach(([a,b],i)=>{
+  $("daraxt").firstChild.insertAdjacentHTML("beforeend",`<circle class="ch" cx="${a}" cy="${b}" r="4" fill="${["#f55","#5cf","#fd5"][i%3]}" style="animation-delay:-${i*.3}s"/>`);
+});
+let baza={archa:[],xat:[],xotira:[]};
+try{baza=JSON.parse(localStorage.getItem("maktab7v"))||baza}catch(e){}
+
+const kichrait=fayl=>new Promise(ok=>{
+  if(!fayl)return ok("");
+  const i=new Image();
+  i.onload=()=>{
+    const k=Math.min(1,500/Math.max(i.width,i.height)),c=document.createElement("canvas");
+    c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+    ok(c.toDataURL("image/jpeg",.7));
+  };
+  i.src=URL.createObjectURL(fayl);
+});
+async function qosh(tur){
+  const h={archa:"a",xat:"t",xotira:"x"}[tur];
+  const ism=$(h+"1").value.trim(), rasm=await kichrait($(h+"2")?.files[0]), matn=$(h+"3")?.value.trim()||"";
+  if(!ism||(tur=="archa"&&!rasm)||(tur=="xat"&&!matn))return alert("Maydonlarni to‘ldiring");
+  baza[tur].unshift({ism,rasm,matn});
+  try{localStorage.setItem("maktab7v",JSON.stringify(baza))}catch(e){alert("Xotira to‘ldi")}
+  [1,2,3].forEach(n=>{if($(h+n))$(h+n).value=""});
+  korsat(tur);
+}
+function bez(){
+  const joy=[[50,27],[42,36],[58,36],[50,45],[37,51],[63,51],[50,59],[30,62],[70,62],[41,69],[59,69],[24,77],[76,77],[50,77],[36,82],[64,82]];
+  $("daraxt").querySelectorAll("img").forEach(i=>i.remove());
+  baza.archa.slice(0,joy.length).forEach((y,n)=>{
+    const i=new Image();i.src=y.rasm;i.style.left=joy[n][0]+"%";i.style.top=joy[n][1]+"%";
+    i.onclick=()=>alert(y.ism);$("daraxt").append(i);
+  });
+}
+function korsat(tur){
+  if(tur=="archa")bez();
+  const n=$("n_"+tur); if(n)n.textContent=baza[tur].length+(tur=="xat"?" ta xat":" ta surat");
+  $("r_"+tur).replaceChildren(...baza[tur].map(y=>{
+    const d=document.createElement("div");d.className="k";
+    if(y.rasm){const i=new Image();i.src=y.rasm;d.append(i)}
+    const b=document.createElement("b"),p=document.createElement("div");
+    b.textContent=y.ism;p.textContent=y.matn;d.append(b,p);return d;
+  }));
+}
+["archa","xat","xotira"].forEach(korsat);
+
+function sora(){
+  const s=$("savol").value.toLowerCase(); if(!s)return;
+  $("chat").textContent="Qorbobo: "+(s.includes("sovg")?"Yaxshi o‘qisang, sovg‘a albatta keladi! 🎁":
+    s.includes("salom")?"Vaalaykum assalom, azizim!":
+    s.includes("tilak")?"Sog‘lik, do‘stlik va katta orzular tila!":"Qiziq savol! Javobini birga topamiz ✨");
+  $("savol").value="";
+}
+const x=$("mushak").getContext("2d");let u=[];
+function otish(){
+  for(let n=0;n<4;n++){
+    const px=60+R()*440,py=50+R()*150,r=`hsl(${R()*360},100%,65%)`;
+    for(let i=0;i<70;i++){const a=R()*6.28,v=R()*4;u.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:70,r})}
+  }
+}
+(function chiz(){
+  x.fillStyle="rgba(4,16,28,.25)";x.fillRect(0,0,560,280);
+  u=u.filter(p=>p.t-->0);
+  u.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;x.fillStyle=p.r;x.fillRect(p.x,p.y,3,3)});
+  requestAnimationFrame(chiz);
+})();
+function musiqa(){
+  $("yt").innerHTML=$("yt").innerHTML?"":'<iframe allow="autoplay" src="https://www.youtube.com/embed/E8gmARGvPlI?autoplay=1&playsinline=1"></iframe>';
+}
+addEventListener("click",e=>{if(!$("yt").innerHTML&&!e.target.closest("button,input,textarea"))musiqa()},{once:true});
+</script>
+</body>
+</html>
