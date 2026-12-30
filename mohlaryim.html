@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohlaryim — Cheksiz Koinot</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;overflow-x:hidden;color:#fff;text-align:center;font-family:'Noto Serif',Georgia,serif;
+background:radial-gradient(circle at 0 20%,#3d1058,transparent 55%),radial-gradient(circle at 100% 55%,#4a1440,transparent 50%),radial-gradient(circle at 50% 100%,#1b1650,transparent 50%),#05030f;background-attachment:fixed}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 18px;gap:28px;max-width:560px;margin:auto}
+.karta{border:1px solid #ffffff30;border-radius:34px;padding:30px 18px;background:radial-gradient(circle at 50% 30%,#6a3a8055,#1d0f3870 70%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ust{font:12px sans-serif;letter-spacing:4px;color:#e2b6ff}
+h1{font-size:clamp(30px,10vw,62px);margin:14px 0;text-shadow:0 0 25px #e58cff}
+.yurak{font-size:96px;filter:drop-shadow(0 0 20px #ff4fb8);animation:ur 1.4s ease-in-out infinite}
+@keyframes ur{50%{transform:scale(1.12)}}
+#soz{font-size:21px;line-height:1.75;min-height:150px;display:flex;align-items:center;justify-content:center;transition:opacity .7s,transform .7s}
+#soz.yoq{opacity:0;transform:translateY(12px)}
+.savol{font-size:25px;line-height:1.6;margin:22px 0;color:#ffe3f3;text-shadow:0 0 18px #ff6fc4}
+.oxir{font-size:16px;line-height:1.8;color:#ecdcff}
+.ost{font:11px sans-serif;letter-spacing:2px;color:#9a80b5}
+.uch{position:fixed;bottom:-60px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 10px #ff4fb8);animation:uch linear forwards}
+@keyframes uch{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}90%{opacity:.7}100%{transform:translate(var(--x),-112vh) rotate(var(--a));opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<div class="karta">
+<div class="ust">BIR YURAKDAN CHEKSIZ KOINOTGA</div>
+<h1>MOHLARYIM</h1>
+<div class="yurak">💗</div>
+<div id="soz"></div>
+<div class="savol">Mohlaryim, qalbingda men uchun ham bir yulduz bormi? ❤️</div>
+<div class="oxir">Tunlar almashar, fasllar o‘tar… lekin senga bo‘lgan mehrim yuragimda har doim porlab turadi.</div>
+</div>
+<div class="ost">MOHLARYIMGA ATALGAN • CHEKSIZ GALAKTIKA ✦</div>
+</main>
+<script>
+const sozlar=[
+"Olam qancha keng bo‘lsa ham, mening eng go‘zal mo‘jizam — sensan, Mohlaryim.",
+"Sening kulging qorong‘i kunimni ham yoritib yuboradi.",
+"Yuragim osmon bo‘lsa, unda porlagan oy — sensan.",
+"Minglab yulduz ichidan men baribir seni tanlayman.",
+"Sen borligingning o‘zi kunlarimga ma’no beradi.",
+"Seni ko‘rsam, vaqt ham shoshmay qo‘ygandek bo‘ladi.",
+"Har bir tilagimning ichida sening baxting bor.",
+"Senga butun dunyoni emas, samimiy yuragimni va’da qilaman.",
+"Men seni chin dildan sevaman, Mohlaryim."];
+const el=document.getElementById('soz');let i=0;el.textContent=sozlar[0];
+setInterval(()=>{el.classList.add('yoq');setTimeout(()=>{i=(i+1)%sozlar.length;el.textContent=sozlar[i];el.classList.remove('yoq')},700)},4500);
+const belgi=['💗','💕','💘','💖','✨'];
+function uchir(chap){const d=document.createElement('div');d.className='uch';
+d.textContent=belgi[Math.random()*belgi.length|0];
+d.style.left=(chap??Math.random()*95)+'%';
+d.style.fontSize=14+Math.random()*30+'px';
+d.style.setProperty('--x',Math.random()*120-60+'px');
+d.style.setProperty('--a',Math.random()*40-20+'deg');
+d.style.animationDuration=5+Math.random()*5+'s';
+d.onanimationend=()=>d.remove();document.body.appendChild(d)}
+setInterval(()=>uchir(),350);
+addEventListener('click',e=>{for(let n=0;n<8;n++)uchir(e.clientX/innerWidth*100+Math.random()*16-8)});
+const c=document.getElementById('c'),x=c.getContext('2d');let s=[];
+function olcham(){c.width=innerWidth;c.height=innerHeight;s=Array.from({length:130},()=>[Math.random()*c.width,Math.random()*c.height,Math.random()*1.8+.3,Math.random()*6])}
+olcham();addEventListener('resize',olcham);
+(function chiz(t=0){x.clearRect(0,0,c.width,c.height);x.fillStyle='#ffe9ff';
+for(const [a,b,r,f] of s){x.globalAlpha=.55+.45*Math.sin(t/700+f);x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+requestAnimationFrame(chiz)})();
+</script>
+</body>
+</html>
