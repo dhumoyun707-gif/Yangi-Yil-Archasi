@@ -1,8 +1,4 @@
-# Romantik sayt: ishga tushiring va brauzerda http://127.0.0.1:8000 ni oching
-import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
-
-SAHIFA = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
@@ -98,19 +94,3 @@ addEventListener("click",()=>{
 </script>
 </body>
 </html>
-'''
-
-
-class Server(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.end_headers()
-        self.wfile.write(SAHIFA.encode("utf-8"))
-
-
-server = HTTPServer(("127.0.0.1", 8000), Server)
-print("Brauzerda oching: http://127.0.0.1:8000")
-webbrowser.open("http://127.0.0.1:8000")
-server.serve_forever()
-
